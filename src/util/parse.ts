@@ -9,6 +9,7 @@ import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer";
 
 import { ImportedGraphicsLayer } from "../layers/imported-graphics-layer";
 import { parseEsriShape } from "./esri-shape";
+import { parseWKT } from "./wkt";
 
 export type ParseResult = {
   graphics: Graphic[];
@@ -160,6 +161,15 @@ export async function parseAsGraphics(source: string): Promise<ParseResult> {
     if (graphics.length > 0) {
       return { graphics };
     }
+  }
+
+  const wktGeometry = parseWKT(source);
+  if (wktGeometry) {
+    // WKT (no spatial reference)
+    return {
+      graphics: [new Graphic({ geometry: wktGeometry })],
+      unknownSpatialReference: true,
+    };
   }
 
   const parts = source.split(",").map((s) => parseFloat(s.trim()));
